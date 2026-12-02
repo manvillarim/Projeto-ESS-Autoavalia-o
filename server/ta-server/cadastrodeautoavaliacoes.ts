@@ -2,6 +2,7 @@ import { Autoavaliacao } from '../../gui/ta-gui/src/app/autoavaliacao';
 import { Conceito } from '../../gui/ta-gui/src/app/conceito';
 import { Resultado } from '../../gui/ta-gui/src/app/resultado';
 import { Turma } from '../../gui/ta-gui/src/app/turma';
+import { StatusDeAutoavaliacao } from '../../gui/ta-gui/src/app/statusdeautoavaliacao';
 
 // Repositório das auto-avaliações de uma turma, e ponto de entrada das
 // operações que o aluno realiza sobre a sua própria auto-avaliação.
@@ -55,6 +56,22 @@ export class CadastroDeAutoavaliacoes {
       this.autoavaliacoes[cpf] = new Autoavaliacao();
     }
     return this.autoavaliacoes[cpf];
+  }
+
+  // Consultar o status não cria auto-avaliação: quem nunca registrou nada
+  // está simplesmente pendente. (A linha do "if" só pergunta se este cpf
+  // já tem uma auto-avaliação guardada.)
+  statusDe(cpf: string): StatusDeAutoavaliacao {
+    if (!Object.prototype.hasOwnProperty.call(this.autoavaliacoes, cpf)) {
+      return StatusDeAutoavaliacao.PENDENTE;
+    }
+    return this.autoavaliacoes[cpf].statusPara(this.turma.getMetas());
+  }
+
+  // Um aluno "falta" quando ainda não concluiu: está pendente ou em andamento.
+  // É essa regra que o filtro "só quem falta" usa.
+  faltaConcluir(cpf: string): boolean {
+    return this.statusDe(cpf) !== StatusDeAutoavaliacao.CONCLUIDA;
   }
 
   getTurma(): Turma {

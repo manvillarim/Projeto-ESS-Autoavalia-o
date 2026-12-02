@@ -64,4 +64,29 @@ describe("O servidor", () => {
      });
   })
 
+
+
+  it("informa o status da auto-avaliação de cada aluno cadastrado", () => {
+    var aluno: any = {"json": {"nome": "Ana", "cpf": "111", "email": "ana@cin.ufpe.br"}};
+    return request.post(base_url + "aluno", aluno).then(() =>
+      request.get(base_url + "autoavaliacoes/status", {"json": true}).then(body => {
+        expect(body.alunos).toContain({"nome": "Ana", "cpf": "111", "status": "Pending"});
+        expect(body.concluidas + body.faltando).toBe(body.alunos.length);
+        expect(body.percentualConcluido).toBe(Math.round(100 * body.concluidas / body.alunos.length));
+      })
+    );
+  })
+
+  it("mostra só os alunos que faltam quando o filtro é pedido", () => {
+    var aluno: any = {"json": {"nome": "Bruno", "cpf": "222", "email": "bruno@cin.ufpe.br"}};
+    var conceito: any = {"json": {"meta": "Specify requirements with quality", "conceito": "MA"}};
+    return request.post(base_url + "aluno", aluno).then(() =>
+      request.put(base_url + "autoavaliacao/222", conceito).then(() =>
+        request.get(base_url + "autoavaliacoes/status?filtro=faltando", {"json": true}).then(body => {
+          expect(body.alunos).toContain({"nome": "Bruno", "cpf": "222", "status": "In progress"});
+          body.alunos.forEach(a => expect(a.status).not.toBe("Completed"));
+        })
+      )
+    );
+  })
 })
