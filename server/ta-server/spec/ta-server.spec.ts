@@ -76,4 +76,17 @@ describe("O servidor", () => {
       })
     );
   })
+
+  it("mostra só os alunos que faltam quando o filtro é pedido", () => {
+    var aluno: any = {"json": {"nome": "Bruno", "cpf": "222", "email": "bruno@cin.ufpe.br"}};
+    var conceito: any = {"json": {"meta": "Specify requirements with quality", "conceito": "MA"}};
+    return request.post(base_url + "aluno", aluno).then(() =>
+      request.put(base_url + "autoavaliacao/222", conceito).then(() =>
+        request.get(base_url + "autoavaliacoes/status?filtro=faltando", {"json": true}).then(body => {
+          expect(body.alunos).toContain({"nome": "Bruno", "cpf": "222", "status": "In progress"});
+          body.alunos.forEach(a => expect(a.status).not.toBe("Completed"));
+        })
+      )
+    );
+  })
 })

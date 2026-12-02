@@ -6,6 +6,8 @@ export class StatusDeAutoavaliacao {
   static readonly EM_ANDAMENTO = new StatusDeAutoavaliacao("In progress");
   static readonly CONCLUIDA = new StatusDeAutoavaliacao("Completed");
 
+  // O construtor é "private": fora desta classe ninguém consegue criar um
+  // status novo, então só existem os três acima.
   private constructor(private readonly descricao: string) {}
 
   toString(): string {

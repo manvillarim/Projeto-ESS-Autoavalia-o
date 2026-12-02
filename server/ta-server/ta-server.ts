@@ -70,15 +70,27 @@ app.delete('/autoavaliacao/:cpf/:meta', function (req: express.Request, res: exp
 
 // Status da auto-avaliação de cada aluno da turma, com as contagens de quem
 // já concluiu e de quem ainda falta, para a tela de acompanhamento.
+// Com "?filtro=faltando" no fim do endereço, a lista mostra só quem falta;
+// as contagens continuam sendo da turma inteira.
 app.get('/autoavaliacoes/status', function (req: express.Request, res: express.Response) {
+  // 1. Monta a lista de alunos, cada um com o seu status.
   var alunos = cadastro.getAlunos().map(function (aluno) {
     return {"nome": aluno.nome, "cpf": aluno.cpf,
             "status": autoavaliacoes.statusDe(aluno.cpf).toString()};
   });
+
+  // 2. Faz as contas sobre a turma inteira.
   var concluidas: number = alunos.filter(a => a.status === "Completed").length;
   var percentual: number = alunos.length === 0 ? 0 : Math.round(100 * concluidas / alunos.length);
+  var faltando: number = alunos.length - concluidas;
+
+  // 3. Se o professor pediu o filtro, tira da lista quem já concluiu.
+  if (req.query.filtro === "faltando") {
+    alunos = alunos.filter(a => autoavaliacoes.faltaConcluir(a.cpf));
+  }
+
   res.send({"alunos": alunos, "concluidas": concluidas,
-            "faltando": alunos.length - concluidas, "percentualConcluido": percentual});
+            "faltando": faltando, "percentualConcluido": percentual});
 })
 
 

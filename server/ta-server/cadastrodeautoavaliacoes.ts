@@ -59,7 +59,8 @@ export class CadastroDeAutoavaliacoes {
   }
 
   // Consultar o status não cria auto-avaliação: quem nunca registrou nada
-  // está simplesmente pendente.
+  // está simplesmente pendente. (A linha do "if" só pergunta se este cpf
+  // já tem uma auto-avaliação guardada.)
   statusDe(cpf: string): StatusDeAutoavaliacao {
     if (!Object.prototype.hasOwnProperty.call(this.autoavaliacoes, cpf)) {
       return StatusDeAutoavaliacao.PENDENTE;
@@ -67,6 +68,11 @@ export class CadastroDeAutoavaliacoes {
     return this.autoavaliacoes[cpf].statusPara(this.turma.getMetas());
   }
 
+  // Um aluno "falta" quando ainda não concluiu: está pendente ou em andamento.
+  // É essa regra que o filtro "só quem falta" usa.
+  faltaConcluir(cpf: string): boolean {
+    return this.statusDe(cpf) !== StatusDeAutoavaliacao.CONCLUIDA;
+  }
 
   getTurma(): Turma {
     return this.turma;

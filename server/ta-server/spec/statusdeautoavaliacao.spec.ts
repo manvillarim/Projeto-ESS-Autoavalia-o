@@ -67,4 +67,16 @@ describe("O status da auto-avaliação", () => {
     expect(cadastro.statusDe(CPF_ANA)).toBe(StatusDeAutoavaliacao.CONCLUIDA);
     expect(cadastro.statusDe(CPF_BRUNO)).toBe(StatusDeAutoavaliacao.PENDENTE);
   })
+
+  // Cenário "show only the missing students": Ana concluiu, Bruno está
+  // pendente e Carla está em andamento; só Bruno e Carla faltam.
+  it("considera que falta quem está pendente ou em andamento", () => {
+    cadastro.registrarConceito(CPF_ANA, ESPECIFICAR, "MA");
+    cadastro.registrarConceito(CPF_ANA, TESTES, "MPA");
+    cadastro.registrarConceito(CPF_CARLA, TESTES, "MA");
+
+    expect(cadastro.faltaConcluir(CPF_ANA)).toBe(false);
+    expect(cadastro.faltaConcluir(CPF_BRUNO)).toBe(true);
+    expect(cadastro.faltaConcluir(CPF_CARLA)).toBe(true);
+  })
 })
