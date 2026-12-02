@@ -52,6 +52,19 @@ describe("A análise de discrepâncias", () => {
     expect(carlos.conceitosDoAluno[ESPECIFICAR]).toBe("MA");
   })
 
+  it("indica em quais metas o aluno discorda do professor", () => {
+    var rafael = analise.relatorio().discrepantes[1];
+    // Rafael: professor deu MPA e MANA, aluno se deu MA e MPA, então as duas metas são discrepantes.
+    expect(rafael.metasDiscrepantes([ESPECIFICAR, TESTES])).toEqual([ESPECIFICAR, TESTES]);
+
+    // Uma meta em que os dois deram o mesmo conceito não é discrepante.
+    // Agora o professor dá MA e MANA, e o aluno MA e MA: só a segunda meta diverge.
+    atribuir("professor", "3", ["MA", "MANA"]); atribuir("aluno", "3", ["MA", "MA"]);
+    var rafaelDepois = analise.relatorio().discrepantes[1];
+    expect(rafaelDepois.metaEhDiscrepante(ESPECIFICAR)).toBe(false);
+    expect(rafaelDepois.metasDiscrepantes([ESPECIFICAR, TESTES])).toEqual([TESTES]);
+  })
+
   describe("quando nenhum aluno excede o limiar", () => {
     beforeEach(() => {
       turma.definirLimiarDeDiscrepancia(4);

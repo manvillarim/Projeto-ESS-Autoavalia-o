@@ -46,10 +46,18 @@
     <table name="listadiscrepantes" *ngIf="relatorio.discrepantes.length > 0">
       <tr>
         <th>Aluno</th>
+        <!-- Uma coluna por meta da turma, com os conceitos do professor e do aluno. -->
+        <th *ngFor="let meta of relatorio.metas">{{meta}}</th>
         <th>Discrepância</th>
       </tr>
       <tr name="discrepante" *ngFor="let d of relatorio.discrepantes">
         <td name="nomediscrepante">{{d.nome}}</td>
+        <!-- Se a meta é discrepante, a célula fica destacada e mostra o aviso. -->
+        <td name="conceitosdameta" *ngFor="let meta of relatorio.metas"
+            [class.discrepante]="d.metasDiscrepantes.indexOf(meta) >= 0">
+          Professor: {{d.conceitosDoProfessor[meta]}} / Aluno: {{d.conceitosDoAluno[meta]}}
+          <span name="indicadordiscrepancia" *ngIf="d.metasDiscrepantes.indexOf(meta) >= 0">⚠ discrepante</span>
+        </td>
         <td name="valordiscrepancia">{{d.discrepancia}}</td>
       </tr>
     </table>

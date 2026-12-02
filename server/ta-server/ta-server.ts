@@ -93,13 +93,17 @@ app.get('/turma/:nome/discrepancias', function (req: express.Request, res: expre
   }
   var relatorio = new AnaliseDeDiscrepancias(matriculada).relatorio();
   if (ordem === 'discrepancia-decrescente') relatorio = relatorio.ordenadoPorDiscrepanciaDecrescente();
+  var metas: string[] = matriculada.getTurma().getMetas();
   res.send({"turma": relatorio.turma, "limiar": relatorio.limiar,
             "totalDeAlunos": relatorio.totalDeAlunos,
             "quantidadeDeDiscrepantes": relatorio.quantidadeDeDiscrepantes(),
             "percentualDeDiscrepantes": relatorio.percentualDeDiscrepantes(),
+            "metas": metas,
             "discrepantes": relatorio.discrepantes.map(d => ({"nome": d.aluno.nome, "cpf": d.aluno.cpf,
                 "discrepancia": d.discrepancia, "conceitosDoProfessor": d.conceitosDoProfessor,
-                "conceitosDoAluno": d.conceitosDoAluno})),
+                "conceitosDoAluno": d.conceitosDoAluno,
+                // Metas em que o aluno e o professor discordam, para o indicador da tabela.
+                "metasDiscrepantes": d.metasDiscrepantes(metas)})),
             "naoCalculaveis": relatorio.naoCalculaveis.map(n => ({"nome": n.aluno.nome, "cpf": n.aluno.cpf,
                 "motivo": n.motivo}))});
 })

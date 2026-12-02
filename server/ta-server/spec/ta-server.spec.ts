@@ -80,6 +80,7 @@ describe("O servidor", () => {
             expect(body.percentualDeDiscrepantes).toBe(100);
             expect(body.discrepantes[0].nome).toBe("Carlos");
             expect(body.discrepantes[0].discrepancia).toBe(4);
+            expect(body.discrepantes[0].metasDiscrepantes).toEqual(metas);
         });
   })
 

@@ -7,6 +7,16 @@ th, td {
   border: 1px solid #ccc;
 }
 
+/* Meta em que o aluno e o professor discordam. */
+.discrepante {
+  background-color: #ffe0e0;
+}
+
+.discrepante span {
+  color: #b00020;
+  font-weight: bold;
+}
+
 .grafico {
   display: flex;
   align-items: flex-end;

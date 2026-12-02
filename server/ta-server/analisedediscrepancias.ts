@@ -8,6 +8,18 @@ export class AlunoDiscrepante {
               readonly discrepancia: number,
               readonly conceitosDoProfessor: { [meta: string]: string },
               readonly conceitosDoAluno: { [meta: string]: string }) {}
+
+  // Uma meta é discrepante quando o conceito que o aluno se deu é diferente
+  // do conceito que o professor deu a ele nessa meta.
+  metaEhDiscrepante(meta: string): boolean {
+    return this.conceitosDoAluno[meta] !== this.conceitosDoProfessor[meta];
+  }
+
+  // As metas da lista recebida em que há discrepância, para a tabela de conceitos
+  // mostrar o indicador só nelas.
+  metasDiscrepantes(metas: string[]): string[] {
+    return metas.filter(meta => this.metaEhDiscrepante(meta));
+  }
 }
 
 // Um aluno cuja discrepância não pôde ser calculada, e o motivo.
